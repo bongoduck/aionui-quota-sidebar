@@ -793,7 +793,10 @@ function initQuotaPreload(host) {
         raf = requestAnimationFrame(() => {
           raf = 0;
           if (!(root && root.isConnected)) mount();
-          else updateCompactState();
+          else {
+            updateCompactState();
+            if (detectLang() !== lang) render();
+          }
           if (getRouteKey() !== lastRouteKey) void syncActiveConversationProvider();
         });
       }
