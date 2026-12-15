@@ -4,6 +4,8 @@
 
 Plugin ligero de cuotas y saldo multi-proveedor para AionUI (Antigravity, Codex, Claude Code, OpenRouter, DeepSeek, SiliconFlow, Moonshot). Muestra por defecto solo los proveedores conectados, se actualiza tras ejecutar tareas y abre en 0 ms (13 idiomas).
 
+![AionUI Quota Sidebar Preview](assets/preview.svg)
+
 - Detección automática de proveedores conectados y selector personalizado
 - Actualización basada en eventos al completar tareas
 - Apertura instantánea en 0 ms sin esperas
@@ -21,9 +23,8 @@ node src/deploy.mjs uninstall
 
 ## Otros plugins compatibles para AionUI
 
-- [`aionui-mission-control`](../../aionui-mission-control)
-- [`aionui-workspace-tree-ux`](../../aionui-workspace-tree-ux)
-- [`aionui-safe-delete-hook`](../../aionui-safe-delete-hook)
+- [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader)
+- [`aionui-mission-control`](https://github.com/bongoduck/aionui-mission-control)
 
 ## Licencia MIT
 

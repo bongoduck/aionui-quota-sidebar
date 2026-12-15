@@ -2,29 +2,32 @@
 
 [English](../README.md) | [繁體中文](README.zh-TW.md) | **简体中文** | [日本語](README.ja-JP.md) | [한국어](README.ko-KR.md) | [Русский](README.ru-RU.md) | [Deutsch](README.de-DE.md) | [Español](README.es-ES.md)
 
-专为 AionUI 打造的实时多供应商 AI 额度与余额监控插件，支持 Antigravity、OpenAI Codex、Claude Code、OpenRouter、DeepSeek、SiliconFlow、Moonshot。默认仅显示已连接供应商，任务执行后自动刷新，点击面板 0ms 秒开，内置 13 种语言。
+专为 [AionUi](https://github.com/iOfficeAI/AionUi) 打造的实时多供应商 AI 额度与余额侧边栏插件（基于 [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader) 热加载架构），支持 Antigravity、OpenAI Codex、Claude Code、OpenRouter、DeepSeek、SiliconFlow 与 Moonshot，内置 **13 种语言**与 **0ms 瞬时展开**。
 
-- 多供应商自动检测与自由勾选（界面清爽不杂乱）
-- 事件驱动刷新：执行 AI 任务后自动更新剩余额度
-- 0ms 即时打开面板，告别 3–4 秒等待
-- 支持 AionUI 全部 13 种官方语言与原生对齐样式
-- 独立标记区块安装，可与其他 AionUI 插件无冲突共存
+![AionUI Quota Sidebar 预览](assets/preview.svg)
 
-## 快速安装（需 Node.js >= 20，免 npm install）
+## 核心特性
 
-- Windows 一键安装：双击 `scripts/APPLY.cmd`（自动关闭 AionUI、秒速应用并重启）；卸载请双击 `scripts/UNINSTALL.cmd`。
-- 跨平台命令（Windows / macOS / Linux）：
+- **按供应商自适应完整展示**：每个供应商按实际模型数量自动撑开完整高度，配合平滑横向切页与 6 点手柄拖拽排序。
+- **今日重置高亮与 4px 统一进度条**：清晰突出今日即将刷新的窗口及倒计时，左下角精简状态指示＋悬停预览卡片。
+- **自动跟随会话与事件驱动刷新**：按当前聊天路由自动匹配左下角供应商摘要，任务执行后自动刷新额度。
+- **热加载免重包**：首次安装自动初始化 `aionui-plugin-loader`，后续升级无需重包 `app.asar`；API 密钥仅限主进程读取。
+
+## 快速安装（Node.js >= 20，无需 `npm install`）
+
+- Windows：双击 `scripts/APPLY.cmd` 安装，双击 `scripts/UNINSTALL.cmd` 卸载。
+- 跨平台命令行：
 ```bash
 node src/deploy.mjs apply
+node src/deploy.mjs status
 node src/deploy.mjs uninstall
 ```
 
-## 同系列可混装插件（零冲突）
+## 同系列仓库
 
-- [`aionui-mission-control`](../../aionui-mission-control)
-- [`aionui-workspace-tree-ux`](../../aionui-workspace-tree-ux)
-- [`aionui-safe-delete-hook`](../../aionui-safe-delete-hook)
+- [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader) — 热加载插件底座＋三大核心体验模块（文件树、安全删除、对话内斜杠命令）
+- [`aionui-mission-control`](https://github.com/bongoduck/aionui-mission-control) — 原生主控中心（本地 Ollama、流式工作台、活跃会话与任务、一键更新中心、扩展库）
 
-## MIT 协议
+## 开源协议
 
 [MIT](../LICENSE)

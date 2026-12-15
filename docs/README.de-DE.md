@@ -4,6 +4,8 @@
 
 Leichtgewichtiges Multi-Provider-Kontingent-Plugin für AionUI (Antigravity, Codex, Claude Code, OpenRouter, DeepSeek, SiliconFlow, Moonshot). Zeigt standardmäßig nur verbundene Anbieter, aktualisiert direkt nach Aufgaben und öffnet in 0 ms (13 Sprachen).
 
+![AionUI Quota Sidebar Preview](assets/preview.svg)
+
 - Automatische Erkennung verbundener Anbieter mit freier Auswahl
 - Ereignisgesteuertes Update direkt nach Chat-Aufgaben
 - Sofortiges Öffnen in 0 ms ohne Wartezeit
@@ -21,9 +23,8 @@ node src/deploy.mjs uninstall
 
 ## Weitere kompatible AionUI-Plugins
 
-- [`aionui-mission-control`](../../aionui-mission-control)
-- [`aionui-workspace-tree-ux`](../../aionui-workspace-tree-ux)
-- [`aionui-safe-delete-hook`](../../aionui-safe-delete-hook)
+- [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader)
+- [`aionui-mission-control`](https://github.com/bongoduck/aionui-mission-control)
 
 ## MIT-Lizenz
 

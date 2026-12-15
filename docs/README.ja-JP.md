@@ -4,6 +4,8 @@
 
 AionUI 向けの軽量リアルタイム AI クォータ・残高モニター。Antigravity、Codex、Claude Code、OpenRouter、DeepSeek、SiliconFlow、Moonshot に対応。接続済みプロバイダのみ自動表示し、タスク実行直後に自動更新、ポップアップは 0ms 即時表示（13 言語対応）。
 
+![AionUI Quota Sidebar Preview](assets/preview.svg)
+
 - 接続済みプロバイダを自動検出・歯車メニューで自由に表示切替
 - タスク実行トリガーで自動更新し、常に最新の残量を維持
 - キャッシュ即時表示（0ms）で待ち時間ゼロ
@@ -21,9 +23,8 @@ node src/deploy.mjs uninstall
 
 ## 関連 AionUI プラグイン（併用可能）
 
-- [`aionui-mission-control`](../../aionui-mission-control)
-- [`aionui-workspace-tree-ux`](../../aionui-workspace-tree-ux)
-- [`aionui-safe-delete-hook`](../../aionui-safe-delete-hook)
+- [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader)
+- [`aionui-mission-control`](https://github.com/bongoduck/aionui-mission-control)
 
 ## MIT ライセンス
 

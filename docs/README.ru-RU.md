@@ -4,6 +4,8 @@
 
 Лёгкий плагин для AionUI для отслеживания квот и баланса Antigravity, OpenAI Codex, Claude Code, OpenRouter, DeepSeek, SiliconFlow и Moonshot. По умолчанию показывает только подключённые провайдеры, обновляется сразу после выполнения задач и открывается мгновенно за 0 мс (13 языков).
 
+![AionUI Quota Sidebar Preview](assets/preview.svg)
+
 - Автоопределение подключённых провайдеров + удобный выбор галочками
 - Событийное обновление сразу после выполнения задач в чате
 - Мгновенное открытие панели (0 мс) без ожидания 3–4 секунды
@@ -21,9 +23,8 @@ node src/deploy.mjs uninstall
 
 ## Другие совместимые плагины AionUI
 
-- [`aionui-mission-control`](../../aionui-mission-control)
-- [`aionui-workspace-tree-ux`](../../aionui-workspace-tree-ux)
-- [`aionui-safe-delete-hook`](../../aionui-safe-delete-hook)
+- [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader)
+- [`aionui-mission-control`](https://github.com/bongoduck/aionui-mission-control)
 
 ## Лицензия MIT
 

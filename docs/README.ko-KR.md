@@ -4,6 +4,8 @@
 
 AionUI용 실시간 AI 할당량 및 잔액 모니터(Antigravity, Codex, Claude Code, OpenRouter, DeepSeek, SiliconFlow, Moonshot 지원). 연결된 공급자만 자동 표시하며 작업 실행 직후 자동 갱신되고 0ms로 즉시 열립니다(13개 언어 지원).
 
+![AionUI Quota Sidebar Preview](assets/preview.svg)
+
 - 연결된 공급자 자동 감지 및 체크박스로 자유롭게 표시/숨김
 - 작업 완료 직후 이벤트 기반 자동 갱신
 - 0ms 즉시 팝업 표시로 대기 시간 제거
@@ -21,9 +23,8 @@ node src/deploy.mjs uninstall
 
 ## 함께 사용 가능한 AionUI 플러그인
 
-- [`aionui-mission-control`](../../aionui-mission-control)
-- [`aionui-workspace-tree-ux`](../../aionui-workspace-tree-ux)
-- [`aionui-safe-delete-hook`](../../aionui-safe-delete-hook)
+- [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader)
+- [`aionui-mission-control`](https://github.com/bongoduck/aionui-mission-control)
 
 ## MIT 라이선스
 
