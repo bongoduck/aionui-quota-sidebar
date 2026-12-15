@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="455" viewBox="0 0 920 455" fill="none">
+  <defs>
+    <style>
+      .t{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+      .h1{font-size:16px;font-weight:700;fill:#111827}
+      .h2{font-size:13.5px;font-weight:600;fill:#1d2129}
+      .lbl{font-size:12.5px;font-weight:500;fill:#1d2129}
+      .pct{font-size:12.5px;font-weight:600;fill:#334155}
+      .grp{font-size:11.5px;font-weight:600;fill:#5c6470}
+      .sub{font-size:11px;fill:#6b7280}
+      .teal{font-size:11px;font-weight:600;fill:#2f6f62}
+      .tab{font-size:12px;font-weight:500;fill:#5c6470}
+      .tab-on{font-size:12px;font-weight:600;fill:#1d2129}
+      .tag{font-size:10.5px;font-weight:500;fill:#5c6470}
+      .tag-on{font-size:10.5px;font-weight:600;fill:#2f6f62}
+    </style>
+    <filter id="cardSh" x="-6%" y="-6%" width="112%" height="116%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="920" height="455" rx="16" fill="#f9fafb" stroke="#e5e7eb"/>
+  <text x="32" y="38" class="t h1">AionUI Quota Sidebar — Real-Time Multi-Provider Monitor</text>
+  <text x="32" y="57" class="t sub" style="font-size:12px">Auto-sized per-provider view, smooth carousel switching, Today-Reset highlights, and drag-and-drop ordering.</text>
+
+  <!-- Left Card: Quota Panel Popup -->
+  <g filter="url(#cardSh)">
+    <rect x="44" y="82" width="380" height="304" rx="12" fill="#ffffff" stroke="#e5e7eb"/>
+  </g>
+  <!-- Panel Header -->
+  <text x="60" y="107" class="t h2">Quota</text>
+  <text x="108" y="107" class="t sub">Just now</text>
+  <rect x="352" y="90" width="26" height="26" rx="7" fill="#ffffff" stroke="#e5e7eb"/>
+  <path d="M369 103a4.5 4.5 0 1 1-1.3-3.2" stroke="#5c6470" stroke-width="1.6" stroke-linecap="round"/>
+  <rect x="384" y="90" width="26" height="26" rx="7" fill="#ffffff" stroke="#e5e7eb"/>
+  <circle cx="397" cy="103" r="3" stroke="#5c6470" stroke-width="1.6"/>
+  <line x1="44" y1="124" x2="424" y2="124" stroke="#edf0f3"/>
+
+  <!-- Segmented Tabs -->
+  <rect x="60" y="134" width="348" height="32" rx="9" fill="#f1f3f6"/>
+  <rect x="63" y="137" width="170" height="26" rx="6.5" fill="#ffffff"/>
+  <text x="115" y="154" class="t tab-on">Antigravity</text>
+  <text x="298" y="154" class="t tab">Codex</text>
+
+  <!-- Group 1: Gemini -->
+  <text x="60" y="186" class="t grp">Gemini 3 Pro / Flash</text>
+  <text x="60" y="206" class="t lbl">5-Hour Limit</text>
+  <text x="377" y="206" class="t pct">100%</text>
+  <rect x="60" y="213" width="348" height="4" rx="2" fill="#eceff3"/>
+  <rect x="60" y="213" width="348" height="4" rx="2" fill="#2f9e6f"/>
+  <rect x="60" y="223" width="80" height="18" rx="5" fill="#e9f4f1"/>
+  <text x="68" y="236" class="t teal">Today 14:30</text>
+  <text x="408" y="236" class="t sub" text-anchor="end">in 3h 12m</text>
+
+  <!-- Group 2: Claude / GPT -->
+  <line x1="60" y1="254" x2="408" y2="254" stroke="#edf0f3"/>
+  <text x="60" y="272" class="t grp">Claude / GPT-OSS</text>
+  <text x="60" y="292" class="t lbl">Weekly Limit</text>
+  <text x="375" y="292" class="t pct">41.1%</text>
+  <rect x="60" y="299" width="348" height="4" rx="2" fill="#eceff3"/>
+  <rect x="60" y="299" width="143" height="4" rx="2" fill="#2f9e6f"/>
+  <text x="60" y="317" class="t sub">Resets 12/18 09:00</text>
+  <text x="408" y="317" class="t sub" text-anchor="end">in 3d 1h</text>
+
+  <!-- Footer -->
+  <line x1="60" y1="342" x2="408" y2="342" stroke="#edf0f3"/>
+  <text x="60" y="365" class="t sub">Auto-refreshes after tasks</text>
+  <text x="408" y="365" class="t sub" text-anchor="end">Just now</text>
+
+  <!-- Bottom Sidebar Trigger Pill -->
+  <rect x="44" y="400" width="236" height="34" rx="8" fill="#e5e6eb"/>
+  <circle cx="63" cy="417" r="6" stroke="#4e5969" stroke-width="1.6"/>
+  <line x1="63" y1="417" x2="67" y2="413" stroke="#4e5969" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="79" y="422" class="t lbl" style="font-size:13.5px">Quota</text>
+  <text x="184" y="421" class="t sub" style="font-size:11.5px;fill:#4e5969;font-weight:500">AGY 41.1% · W</text>
+
+  <!-- Right Card: Settings Drawer (Drag & Reorder) -->
+  <g filter="url(#cardSh)">
+    <rect x="476" y="82" width="396" height="352" rx="12" fill="#ffffff" stroke="#e5e7eb"/>
+  </g>
+  <text x="494" y="107" class="t h2">Providers &amp; Display Order</text>
+  <rect x="828" y="90" width="26" height="26" rx="7" fill="#3f4a59"/>
+  <circle cx="841" cy="103" r="3" stroke="#ffffff" stroke-width="1.6"/>
+  <line x1="476" y1="124" x2="872" y2="124" stroke="#edf0f3"/>
+  <text x="494" y="145" class="t sub">Drag handle to reorder provider tabs; toggle switches to show or hide.</text>
+
+  <!-- Provider Rows -->
+  <!-- Row 1 -->
+  <rect x="492" y="158" width="364" height="40" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+  <circle cx="506" cy="173" r="1.3" fill="#9ca3af"/><circle cx="511" cy="173" r="1.3" fill="#9ca3af"/>
+  <circle cx="506" cy="178" r="1.3" fill="#9ca3af"/><circle cx="511" cy="178" r="1.3" fill="#9ca3af"/>
+  <circle cx="506" cy="183" r="1.3" fill="#9ca3af"/><circle cx="511" cy="183" r="1.3" fill="#9ca3af"/>
+  <text x="524" y="182" class="t lbl">Antigravity</text>
+  <rect x="734" y="168" width="66" height="20" rx="5" fill="#e9f4f1"/>
+  <text x="742" y="182" class="t tag-on">Connected</text>
+  <rect x="810" y="169" width="34" height="19" rx="9.5" fill="#3f4a59"/>
+  <circle cx="834.5" cy="178.5" r="7.5" fill="#ffffff"/>
+
+  <!-- Row 2 -->
+  <rect x="492" y="206" width="364" height="40" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+  <circle cx="506" cy="221" r="1.3" fill="#9ca3af"/><circle cx="511" cy="221" r="1.3" fill="#9ca3af"/>
+  <circle cx="506" cy="226" r="1.3" fill="#9ca3af"/><circle cx="511" cy="226" r="1.3" fill="#9ca3af"/>
+  <circle cx="506" cy="231" r="1.3" fill="#9ca3af"/><circle cx="511" cy="231" r="1.3" fill="#9ca3af"/>
+  <text x="524" y="230" class="t lbl">OpenAI Codex</text>
+  <rect x="734" y="216" width="66" height="20" rx="5" fill="#e9f4f1"/>
+  <text x="742" y="230" class="t tag-on">Connected</text>
+  <rect x="810" y="217" width="34" height="19" rx="9.5" fill="#3f4a59"/>
+  <circle cx="834.5" cy="226.5" r="7.5" fill="#ffffff"/>
+
+  <!-- Row 3 -->
+  <rect x="492" y="254" width="364" height="40" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+  <circle cx="506" cy="269" r="1.3" fill="#9ca3af"/><circle cx="511" cy="269" r="1.3" fill="#9ca3af"/>
+  <circle cx="506" cy="274" r="1.3" fill="#9ca3af"/><circle cx="511" cy="274" r="1.3" fill="#9ca3af"/>
+  <circle cx="506" cy="279" r="1.3" fill="#9ca3af"/><circle cx="511" cy="279" r="1.3" fill="#9ca3af"/>
+  <text x="524" y="278" class="t lbl">Claude Code</text>
+  <rect x="606" y="265" width="34" height="18" rx="5" fill="#f1f3f6"/>
+  <text x="613" y="278" class="t tag">Beta</text>
+  <rect x="722" y="264" width="78" height="20" rx="5" fill="#f1f3f6"/>
+  <text x="729" y="278" class="t tag">Not detected</text>
+  <rect x="810" y="265" width="34" height="19" rx="9.5" fill="#cbd5e1"/>
+  <circle cx="819.5" cy="274.5" r="7.5" fill="#ffffff"/>
+
+  <!-- Row 4 -->
+  <rect x="492" y="302" width="364" height="40" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+  <circle cx="506" cy="317" r="1.3" fill="#9ca3af"/><circle cx="511" cy="317" r="1.3" fill="#9ca3af"/>
+  <circle cx="506" cy="322" r="1.3" fill="#9ca3af"/><circle cx="511" cy="322" r="1.3" fill="#9ca3af"/>
+  <circle cx="506" cy="327" r="1.3" fill="#9ca3af"/><circle cx="511" cy="327" r="1.3" fill="#9ca3af"/>
+  <text x="524" y="326" class="t lbl">OpenRouter</text>
+  <rect x="600" y="313" width="34" height="18" rx="5" fill="#f1f3f6"/>
+  <text x="607" y="326" class="t tag">Beta</text>
+  <rect x="722" y="312" width="78" height="20" rx="5" fill="#f1f3f6"/>
+  <text x="729" y="326" class="t tag">Not detected</text>
+  <rect x="810" y="313" width="34" height="19" rx="9.5" fill="#cbd5e1"/>
+  <circle cx="819.5" cy="322.5" r="7.5" fill="#ffffff"/>
+
+  <!-- Row 5 -->
+  <rect x="492" y="350" width="364" height="40" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+  <circle cx="506" cy="365" r="1.3" fill="#9ca3af"/><circle cx="511" cy="365" r="1.3" fill="#9ca3af"/>
+  <circle cx="506" cy="370" r="1.3" fill="#9ca3af"/><circle cx="511" cy="370" r="1.3" fill="#9ca3af"/>
+  <circle cx="506" cy="375" r="1.3" fill="#9ca3af"/><circle cx="511" cy="375" r="1.3" fill="#9ca3af"/>
+  <text x="524" y="374" class="t lbl">DeepSeek / SiliconFlow / Moonshot</text>
+  <rect x="810" y="361" width="34" height="19" rx="9.5" fill="#cbd5e1"/>
+  <circle cx="819.5" cy="370.5" r="7.5" fill="#ffffff"/>
+
+  <text x="494" y="416" class="t sub">13 languages built in · API keys stay strictly in Electron main process</text>
+</svg>

@@ -1,0 +1,74 @@
+"use strict";
+const assert = require("node:assert");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { QUOTA_LANGS, QUOTA_DICT, normalizeQuotaLang } = require("../plugin/i18n.cjs");
+const { aionQuotaMain } = require("../plugin/main.cjs");
+
+async function main() {
+  // 1. Validate manifest.json
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "plugin", "manifest.json"), "utf8"));
+  assert.strictEqual(manifest.id, "aionui-quota-sidebar");
+  assert.strictEqual(manifest.version, "1.0.0");
+  assert(Array.isArray(manifest.settings) && manifest.settings.length >= 2);
+  console.log("[1] Manifest schema check: PASS");
+
+  // 2. All 13 languages key parity
+  const baseKeys = Object.keys(QUOTA_DICT["en-US"]).sort();
+  assert.strictEqual(QUOTA_LANGS.length, 13);
+  for (const l of QUOTA_LANGS) {
+    const d = QUOTA_DICT[l];
+    assert(d, "Missing locale: " + l);
+    const missing = baseKeys.filter((k) => !d[k]);
+    assert.strictEqual(missing.length, 0, `Missing keys in ${l}: ${missing.join(",")}`);
+  }
+  assert.strictEqual(normalizeQuotaLang("zh_Hant"), "zh-TW");
+  assert.strictEqual(normalizeQuotaLang("ja"), "ja-JP");
+  console.log(`[2] Quota 13-language i18n check: PASS (${baseKeys.length} keys x 13 locales)`);
+
+  // 3. Verify NO News/Messages tab & NO ugly warning badge box in preload
+  const preSrc = fs.readFileSync(path.join(__dirname, "..", "plugin", "preload.cjs"), "utf8");
+  assert(!/refreshNews|fetchResetNews|訊息/.test(preSrc), "Open-source quota sidebar must not include News tab");
+  assert(preSrc.includes("aqo-dot"), "Must use clean 6px status dot instead of clumsy pill box");
+  assert(preSrc.includes("tabular-nums"), "Must use tabular-nums alignment");
+  assert(preSrc.includes("aqo-compact") && preSrc.includes("updateCompactState"), "Must support collapsed sidebar mode");
+  console.log("[3] No-News-Tab & UI polish assertions: PASS");
+
+  // 4. Sandbox provider selection, exponential backoff, conversation auto-follow & config persistence
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "aionui-quota-oss-"));
+  try {
+    const { DatabaseSync } = require("node:sqlite");
+    fs.mkdirSync(path.join(tmp, "aionui"), { recursive: true });
+    const db = new DatabaseSync(path.join(tmp, "aionui", "aionui-backend.db"));
+    db.exec("CREATE TABLE conversations (id TEXT PRIMARY KEY, type TEXT, model TEXT, extra TEXT, modifyTime INTEGER)");
+    db.prepare("INSERT INTO conversations VALUES (?,?,?,?,?)").run("c-codex", "acp", "", '{"backend":"codex"}', Date.now());
+    db.prepare("INSERT INTO conversations VALUES (?,?,?,?,?)").run("c-agy", "acp", "", '{"backend":"antigravity"}', Date.now());
+    db.close();
+
+    const svc = aionQuotaMain({ userDataDir: tmp });
+    assert(svc.ALL_PROVIDERS.length >= 7, "Expected >= 7 supported providers");
+    assert.strictEqual(typeof svc.spawnSafe, "function");
+    assert.strictEqual(svc.getBackoffMs("codex"), 0);
+    assert.strictEqual(svc.detectConversationProvider("c-codex"), "codex");
+    assert.strictEqual(svc.detectConversationProvider("c-agy"), "antigravity");
+
+    svc.writeCfg({ enabledProviders: ["codex", "deepseek"], providerOrder: ["deepseek", "codex", "antigravity"] });
+    const snap = svc.snapshot();
+    assert.deepStrictEqual(snap.enabledOrder, ["deepseek", "codex"]);
+    assert.strictEqual(snap.allOrder[0], "deepseek");
+    assert.strictEqual(snap.allOrder[1], "codex");
+    assert.strictEqual(snap.providers.codex.enabled, true);
+    assert.strictEqual(snap.providers.deepseek.enabled, true);
+    assert.strictEqual(snap.providers.antigravity.enabled, false);
+    console.log("[4] Multi-provider selection, custom drag-order, auto-follow & snapshot check: PASS");
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  console.log("QUOTA_SIDEBAR_TEST_PASSED");
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

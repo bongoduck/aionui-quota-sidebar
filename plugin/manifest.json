@@ -1,0 +1,14 @@
+{
+  "id": "aionui-quota-sidebar",
+  "name": "AionUI Quota Sidebar",
+  "version": "1.0.0",
+  "description": "Real-time multi-provider AI quota & balance sidebar with task-triggered refresh, live route auto-follow, and 13 languages.",
+  "author": "AionUI Community",
+  "main": "main.cjs",
+  "preload": "preload.cjs",
+  "enabledByDefault": true,
+  "settings": [
+    { "key": "autoFollow", "type": "boolean", "default": true, "label": "Auto-follow active conversation provider" },
+    { "key": "taskTriggeredRefresh", "type": "boolean", "default": true, "label": "Auto-refresh quota right after tasks run" }
+  ]
+}
