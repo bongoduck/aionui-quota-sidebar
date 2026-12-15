@@ -10,7 +10,7 @@ async function main() {
   // 1. Validate manifest.json
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "plugin", "manifest.json"), "utf8"));
   assert.strictEqual(manifest.id, "aionui-quota-sidebar");
-  assert.strictEqual(manifest.version, "1.0.0");
+  assert.strictEqual(manifest.version, "1.1.0");
   assert(Array.isArray(manifest.settings) && manifest.settings.length >= 2);
   console.log("[1] Manifest schema check: PASS");
 
@@ -62,6 +62,22 @@ async function main() {
     assert.strictEqual(snap.providers.deepseek.enabled, true);
     assert.strictEqual(snap.providers.antigravity.enabled, false);
     console.log("[4] Multi-provider selection, custom drag-order, auto-follow & snapshot check: PASS");
+
+    if (process.platform === "win32") {
+      const spacedDir = path.join(tmp, "Program Files Mock");
+      fs.mkdirSync(spacedDir, { recursive: true });
+      const spacedCmd = path.join(spacedDir, "mock cli.cmd");
+      fs.writeFileSync(spacedCmd, "@echo off\r\necho QUOTA_OK=%~1\r\n", "utf8");
+      const out = await new Promise((resolve, reject) => {
+        const p = svc.spawnSafe(spacedCmd, ["status-ok"]);
+        let buf = "";
+        p.stdout.on("data", d => (buf += d.toString("utf8")));
+        p.on("error", reject);
+        p.on("close", code => (code === 0 ? resolve(buf.trim()) : reject(new Error("exit " + code))));
+      });
+      assert.strictEqual(out, "QUOTA_OK=status-ok", "spawnSafe must handle spaced .cmd paths");
+      console.log("[5] Windows .cmd spaced-path quoting check: PASS");
+    }
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

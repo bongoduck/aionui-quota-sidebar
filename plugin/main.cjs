@@ -58,11 +58,16 @@ function aionQuotaMain({ app, appPath, ipcMain, BrowserWindow, httpRequest, user
     return env;
   }
 
-  // Safe cross-platform spawn handling Windows .cmd/.bat shims (fixes Node 22 EINVAL)
+  // Safe cross-platform spawn handling Windows .cmd/.bat shims with spaces (fixes Node 22 EINVAL & cmd /s quote stripping)
   function spawnSafe(bin, args, opts = {}) {
     const merged = { env: buildChildEnv(), ...opts, windowsHide: true };
     if (process.platform === "win32" && /\.(cmd|bat)$/i.test(bin)) {
-      return spawn("cmd.exe", ["/d", "/s", "/c", bin, ...args], merged);
+      const q = s => {
+        const str = String(s ?? "");
+        return /[\s"&|<>^()%]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+      };
+      const cmdLine = [q(bin), ...(args || []).map(q)].join(" ");
+      return spawn("cmd.exe", ["/d", "/s", "/c", `"${cmdLine}"`], { ...merged, windowsVerbatimArguments: true });
     }
     return spawn(bin, args, merged);
   }

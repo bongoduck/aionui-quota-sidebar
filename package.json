@@ -1,8 +1,8 @@
 {
   "name": "aionui-quota-sidebar",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Hot-loadable multi-provider AI quota sidebar for AionUI with auto-follow active chat, event-driven task refresh, instant 0ms open, collapsed mode, and 13 languages.",
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "scripts": {
     "apply": "node src/deploy.mjs apply",
     "uninstall": "node src/deploy.mjs uninstall",

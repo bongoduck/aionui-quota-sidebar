@@ -1,17 +1,59 @@
+<div align="center">
+
 # AionUI Quota Sidebar
 
-English | [繁體中文](docs/README.zh-TW.md) | [简体中文](docs/README.zh-CN.md) | [日本語](docs/README.ja-JP.md) | [한국어](docs/README.ko-KR.md) | [Русский](docs/README.ru-RU.md) | [Deutsch](docs/README.de-DE.md) | [Español](docs/README.es-ES.md)
+**Real-time multi-provider AI quota &amp; balance sidebar plugin for [AionUi](https://github.com/iOfficeAI/AionUi)**
 
-A hot-loadable, real-time multi-provider AI quota & balance sidebar plugin for [AionUi](https://github.com/iOfficeAI/AionUi) — powered by [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader), zero external dependencies, **13 built-in languages**, **event-driven task refresh**, and **instant 0 ms popup open**.
+<p>
+  <a href="https://github.com/bongoduck/aionui-quota-sidebar/tags"><img src="https://img.shields.io/github/v/tag/bongoduck/aionui-quota-sidebar?label=version&style=flat-square&color=2f6f62" alt="Version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License: GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js >= 20">
+  <img src="https://img.shields.io/badge/dependencies-0-2f9e6f?style=flat-square" alt="Zero Dependencies">
+  <img src="https://img.shields.io/badge/i18n-13%20languages-3f4a59?style=flat-square" alt="13 Languages">
+</p>
 
-![AionUI Quota Sidebar Preview](docs/assets/preview.svg)
+<p>
+  <strong>English</strong> ·
+  <a href="docs/README.zh-TW.md">繁體中文</a> ·
+  <a href="docs/README.zh-CN.md">简体中文</a> ·
+  <a href="docs/README.ja-JP.md">日本語</a> ·
+  <a href="docs/README.ko-KR.md">한국어</a> ·
+  <a href="docs/README.ru-RU.md">Русский</a> ·
+  <a href="docs/README.de-DE.md">Deutsch</a> ·
+  <a href="docs/README.es-ES.md">Español</a>
+</p>
+
+<p>
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#supported-providers">Providers</a> ·
+  <a href="#platform-support">Platforms</a> ·
+  <a href="#faq--troubleshooting">FAQ</a> ·
+  <a href="#companion-ecosystem">Ecosystem</a>
+</p>
+
+<br>
+
+<img src="docs/assets/preview.svg" alt="AionUI Quota Sidebar Preview" width="900">
+
+</div>
+
+<br>
+
+Powered by [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader) — zero external dependencies, **13 built-in languages**, **event-driven task refresh**, and **instant 0 ms popup open**.
+
+> [!TIP]
+> **No Separate Loader Setup Needed**: Running `APPLY.cmd` (or `node src/deploy.mjs apply`) automatically bootstraps `aionui-plugin-loader` on first install. Future upgrades hot-deploy directly into `<userData>/aionui-plugins/` without repacking `app.asar`.
+
+---
 
 ## Features
 
-- **Auto-Sized Per-Provider View & Smooth Carousel**: Each enabled provider renders all its models in full on one unclipped page (automatically sized to that provider's models), while optional external tabs stay at a steady fixed height (`368px`) with smooth horizontal transitions and drag-and-drop tab reordering.
-- **Today-Reset Highlight & Uniform `4px` Bars**: Clean uniform `4px` natural-green progress bars with calm-teal Today-Reset pills and a minimal bottom-left status indicator + hover summary card.
-- **Hot-Loadable & Extensible**: Installs into `<userData>/aionui-plugins/aionui-quota-sidebar/`, exposes a generic `window.__aionQuotaRegisterTab` slot for optional external tabs, and never repacks `app.asar` on upgrades.
-- **Live Route Auto-Follow & Resilient CLI Spawning**: Tracks active `/conversation/:id` routes for the bottom-left summary, safely runs `.cmd`/`.bat` shims on Windows Node 22+, and applies exponential backoff on upstream errors.
+- **Auto-Sized Per-Provider View & Smooth Carousel** — Every enabled provider renders all of its models cleanly on one unclipped page with smooth horizontal tab transitions and drag-and-drop tab reordering.
+- **Today-Reset Highlight & Uniform `4px` Bars** — Natural-green progress bars with calm-teal Today-Reset pills, tabular numeric alignment, and a compact bottom-left status indicator + hover summary card.
+- **Live Route Auto-Follow & Event-Driven Refresh** — Automatically mirrors the provider of your active `/conversation/:id` in the sidebar pill and refreshes quota right after agent turns finish.
+- **Resilient & Extensible** — Safely invokes Windows `.cmd`/`.bat` shims on Node 22+, applies exponential backoff on upstream errors, supports collapsed sidebar mode, and exposes `window.__aionQuotaRegisterTab` for optional external tabs.
+
+---
 
 ## Supported Providers
 
@@ -22,40 +64,85 @@ A hot-loadable, real-time multi-provider AI quota & balance sidebar plugin for [
 | **Claude Code (OAuth)** | Experimental (Beta) | Local OAuth usage endpoint |
 | **OpenRouter / DeepSeek / SiliconFlow / Moonshot** | Experimental (Beta) | Configured AionUI API key (main-process only) |
 
-Automatically detects and enables **only the providers actually connected on your machine** by default; toggle providers anytime from the gear button or Unified Plugin Settings.
+By default, only providers actually detected on your machine are enabled. Toggle providers or drag to reorder tabs anytime via the gear button or Unified Plugin Settings.
+
+> [!IMPORTANT]
+> **Security & Privacy**: API keys configured inside AionUI are read strictly inside Electron's main process and are never exposed to the renderer or written to logs. Every IPC channel validates `senderFrame` origin.
+
+---
+
+## Quick Start
+
+### Step 1 · Prerequisites
+- **[AionUi](https://github.com/iOfficeAI/AionUi)** desktop app installed.
+- **Node.js `>= 20`** available in PATH (verify with `node -v`). No `npm install` required.
+
+### Step 2 · Get the Repository
+```bash
+git clone https://github.com/bongoduck/aionui-quota-sidebar.git
+cd aionui-quota-sidebar
+```
+*(Or download and extract the ZIP from **Releases** / **Code → Download ZIP**.)*
+
+### Step 3 · Install & Restart AionUI
+- **Windows (1-Click)**: Double-click `scripts/APPLY.cmd` to install/upgrade and restart AionUI; double-click `scripts/UNINSTALL.cmd` to remove only this plugin.
+- **Cross-Platform CLI (Windows / macOS / Linux)**:
+```bash
+node src/deploy.mjs apply
+node src/deploy.mjs status
+node src/deploy.mjs uninstall
+```
+
+---
 
 ## Platform Support
 
 | Platform | Status | Notes |
 |---|---|---|
-| **Windows 11 (x64)** | Verified | Auto-detects standard & portable installs; UAC permission check included |
-| **macOS** | Experimental | Includes ad-hoc `codesign` step; community feedback welcome |
-| **Linux** | Experimental | Supports standard `/opt/AionUi` and `--asar` path override |
+| **Windows 11 (x64)** | Verified | Auto-detects standard & portable installs; includes UAC / write-permission check |
+| **macOS** | Experimental | Includes ad-hoc `codesign` when bootstrapping the loader |
+| **Linux** | Experimental | Supports standard `/opt/AionUi` and `--asar` override |
 
-## Quick Install (Node.js >= 20, No `npm install`)
+---
 
-### Windows (1-Click)
-- Double-click `scripts/APPLY.cmd` (auto-bootstraps `aionui-plugin-loader` once if needed, copies plugin into `<userData>/aionui-plugins/`, and restarts AionUI).
-- Double-click `scripts/UNINSTALL.cmd` to cleanly remove only this plugin.
+## FAQ & Troubleshooting
 
-### Cross-Platform CLI
+<details>
+<summary><strong>Custom <code>app.asar</code> or Portable <code>userData</code> Paths</strong></summary>
+
 ```bash
-node src/deploy.mjs apply
 node src/deploy.mjs apply --asar "/path/to/AionUi/resources/app.asar"
-node src/deploy.mjs status
-node src/deploy.mjs uninstall
+node src/deploy.mjs apply --user-data "/path/to/userData" --no-relaunch
 ```
 
-## Security & Privacy
+</details>
 
-- API keys configured inside AionUI are read strictly inside Electron's main process and are never sent to the renderer or logged.
-- Every IPC handler validates `senderFrame` origin.
+<details>
+<summary><strong>Why Isn't My Provider Showing Up?</strong></summary>
 
-## Companion Repositories
+Auto-detection enables only providers with active local CLIs (`agy`, `codex`) or configured API keys inside AionUI. Click the **gear icon** inside the Quota popup to inspect detection status and manually toggle or drag-reorder any provider.
 
-- [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader) — Hot-loading plugin runtime + three built-in core UX modules (Workspace Tree UX, Safe Delete Guard, In-Chat Slash Commands).
-- [`aionui-mission-control`](https://github.com/bongoduck/aionui-mission-control) — Native Mission Control (Ollama GPU manager, streaming workbench, active conversations & tasks, one-click update center, unified plugin settings, and extension hub).
+</details>
+
+<details>
+<summary><strong>After Updating AionUI, the Sidebar Disappeared</strong></summary>
+
+Updating AionUI replaces `app.asar`. Run `scripts/APPLY.cmd` (or `node src/deploy.mjs apply`) once to reattach the loader — your enabled providers, custom order, and settings remain intact.
+
+</details>
+
+---
+
+## Companion Ecosystem
+
+| Repository | Role | Highlights |
+|---|---|---|
+| [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader) | Core Runtime | Sandbox-safe hot loader + Workspace Tree UX, Safe Delete Guard, In-Chat `/` Commands |
+| **`aionui-quota-sidebar`** *(this repo)* | Quota Monitor | Real-time multi-provider AI quota sidebar, auto-sized layout, Today-Reset highlight, drag reorder, 13 languages |
+| [`aionui-mission-control`](https://github.com/bongoduck/aionui-mission-control) | Mission Control | Native full-canvas hub: local Ollama GPU manager, streaming workbench, active chats & tasks, 1-click CLI updater, plugin & safe-delete manager, 13 languages + RTL |
+
+---
 
 ## License
 
-[MIT](LICENSE)
+Licensed under the [GNU General Public License v3.0 (GPL-3.0)](LICENSE).

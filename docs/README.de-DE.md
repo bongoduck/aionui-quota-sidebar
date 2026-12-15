@@ -1,31 +1,140 @@
-# AionUI Quota Sidebar — KI-Kontingent- & Guthaben-Monitor
+<div align="center">
 
-[English](../README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja-JP.md) | [한국어](README.ko-KR.md) | [Русский](README.ru-RU.md) | **Deutsch** | [Español](README.es-ES.md)
+# AionUI Quota Sidebar
 
-Leichtgewichtiges Multi-Provider-Kontingent-Plugin für AionUI (Antigravity, Codex, Claude Code, OpenRouter, DeepSeek, SiliconFlow, Moonshot). Zeigt standardmäßig nur verbundene Anbieter, aktualisiert direkt nach Aufgaben und öffnet in 0 ms (13 Sprachen).
+**Echtzeit-Multi-Provider-KI-Kontingent- & Guthaben-Seitenleiste für [AionUi](https://github.com/iOfficeAI/AionUi)**
 
-![AionUI Quota Sidebar Preview](assets/preview.svg)
+<p>
+  <a href="https://github.com/bongoduck/aionui-quota-sidebar/tags"><img src="https://img.shields.io/github/v/tag/bongoduck/aionui-quota-sidebar?label=version&style=flat-square&color=2f6f62" alt="Version"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License: GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js >= 20">
+  <img src="https://img.shields.io/badge/dependencies-0-2f9e6f?style=flat-square" alt="Zero Dependencies">
+  <img src="https://img.shields.io/badge/i18n-13%20languages-3f4a59?style=flat-square" alt="13 Languages">
+</p>
 
-- Automatische Erkennung verbundener Anbieter mit freier Auswahl
-- Ereignisgesteuertes Update direkt nach Chat-Aufgaben
-- Sofortiges Öffnen in 0 ms ohne Wartezeit
-- Unterstützt alle 13 offiziellen AionUI-Sprachen
-- Marker-basierte Installation ohne Konflikte mit anderen Plugins
+<p>
+  <a href="../README.md">English</a> ·
+  <a href="README.zh-TW.md">繁體中文</a> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.ja-JP.md">日本語</a> ·
+  <a href="README.ko-KR.md">한국어</a> ·
+  <a href="README.ru-RU.md">Русский</a> ·
+  <strong>Deutsch</strong> ·
+  <a href="README.es-ES.md">Español</a>
+</p>
 
-## Schnellinstallation (Node.js >= 20, kein npm install)
+<br>
 
-- Windows (1-Klick): `scripts/APPLY.cmd` doppelklicken (schließt, patcht und startet AionUI automatisch neu). Deinstallation: `scripts/UNINSTALL.cmd`.
-- Plattformübergreifende CLI (Windows / macOS / Linux):
+<img src="assets/preview.svg" alt="AionUI Quota Sidebar" width="900">
+
+</div>
+
+<br>
+
+Basiert auf [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader) — null Abhängigkeiten, **13 Sprachen**, **ereignisgesteuerte Aktualisierung** und **0-ms-Popup**.
+
+> [!TIP]
+> **Keine separate Loader-Installation nötig**: `APPLY.cmd` richtet `aionui-plugin-loader` beim ersten Lauf automatisch mit ein.
+
+---
+
+## Funktionen
+
+- **Automatische Höhe & sanftes Karussell** — Alle Modelle eines Anbieters vollständig sichtbar, mit horizontalem Wechsel und Drag-and-Drop-Sortierung.
+- **Heute-Reset-Highlight & einheitliche `4px`-Balken** — Klare Statusbalken, tabellarische Zahlen und kompakter Statuspunkt links unten.
+- **Live-Route-Verfolgung** — Spiegelt automatisch den Anbieter des aktiven `/conversation/:id`-Chats und aktualisiert nach jeder Aufgabe.
+- **Robust & erweiterbar** — Sicherer `.cmd`/`.bat`-Start unter Windows Node 22+, exponentielles Backoff, eingeklappter Modus und `window.__aionQuotaRegisterTab`.
+
+---
+
+## Unterstützte Anbieter
+
+| Anbieter | Status | Datenquelle |
+|---|---|---|
+| **Antigravity** | Verifiziert (Windows 11) | Lokale `agy` CLI |
+| **OpenAI Codex** | Verifiziert (Windows 11) | Lokaler `codex` app-server JSON-RPC |
+| **Claude Code (OAuth)** | Experimentell (Beta) | Lokaler OAuth-Nutzungsendpunkt |
+| **OpenRouter / DeepSeek / SiliconFlow / Moonshot** | Experimentell (Beta) | AionUI API-Key (nur Main-Prozess) |
+
+Standardmäßig werden nur lokal erkannte Anbieter aktiviert; über das Zahnrad-Symbol jederzeit umschalt- und sortierbar.
+
+> [!IMPORTANT]
+> **Sicherheit & Datenschutz**: API-Keys bleiben strikt im Electron-Main-Prozess und gelangen nie in Renderer oder Logs. Jede IPC prüft `senderFrame`.
+
+---
+
+## Schnellstart in 3 Schritten
+
+### Schritt 1 · Voraussetzungen
+- Installierte **[AionUi](https://github.com/iOfficeAI/AionUi)** Desktop-App.
+- **Node.js `>= 20`** im PATH (`node -v` prüfen). Kein `npm install` nötig.
+
+### Schritt 2 · Repository laden
+```bash
+git clone https://github.com/bongoduck/aionui-quota-sidebar.git
+cd aionui-quota-sidebar
+```
+*(Oder ZIP unter **Releases** / **Code → Download ZIP** herunterladen und entpacken.)*
+
+### Schritt 3 · Installieren & AionUI neu starten
+- **Windows (1-Klick)**: Doppelklick auf `scripts/APPLY.cmd` zum Installieren/Aktualisieren; `scripts/UNINSTALL.cmd` entfernt nur dieses Plugin.
+- **Plattformübergreifende CLI (Windows / macOS / Linux)**: 
 ```bash
 node src/deploy.mjs apply
+node src/deploy.mjs status
 node src/deploy.mjs uninstall
 ```
 
-## Weitere kompatible AionUI-Plugins
+---
 
-- [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader)
-- [`aionui-mission-control`](https://github.com/bongoduck/aionui-mission-control)
+## Plattform-Unterstützung
 
-## MIT-Lizenz
+| Plattform | Status | Hinweise |
+|---|---|---|
+| **Windows 11 (x64)** | Verifiziert | Getestet mit AionUI 2.2.2 (Standard & Portable inkl. Schreibrecht-Prüfung) |
+| **macOS** | Experimentell | Enthält automatisches ad-hoc `codesign` nach dem `app.asar`-Patch |
+| **Linux** | Experimentell | Erkennt `/opt/AionUi` automatisch und unterstützt `--asar` |
 
-[MIT](../LICENSE)
+---
+
+## FAQ & Fehlerbehebung
+
+<details>
+<summary><strong>Eigener `app.asar`- oder `userData`-Pfad</strong></summary>
+
+```bash
+node src/deploy.mjs apply --asar "/path/to/AionUi/resources/app.asar"
+node src/deploy.mjs apply --user-data "/path/to/userData" --no-relaunch
+```
+
+</details>
+
+<details>
+<summary><strong>Warum fehlt mein Anbieter?</strong></summary>
+
+Die Auto-Erkennung aktiviert nur erkannte CLIs (`agy`, `codex`) oder in AionUI hinterlegte API-Keys. Über das **Zahnrad** lässt sich jeder Anbieter manuell schalten.
+
+</details>
+
+<details>
+<summary><strong>Seitenleiste nach AionUI-Update verschwunden</strong></summary>
+
+`scripts/APPLY.cmd` einmal erneut starten — alle Einstellungen und Reihenfolgen bleiben erhalten.
+
+</details>
+
+---
+
+## Begleit-Ökosystem
+
+| Repository | Rolle | Highlights |
+|---|---|---|
+| [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader) | Kern-Runtime | `sandbox: true`-kompatibler Hot-Loader + Dateibaum-UX, Safe Delete Guard, `/` Slash-Befehle |
+| **`aionui-quota-sidebar`** *(dieses Repo)* | Kontingent-Monitor | Echtzeit-Multi-Provider-KI-Kontingent-Seitenleiste, Auto-Höhe, Heute-Reset-Highlight, Drag-Sortierung, 13 Sprachen |
+| [`aionui-mission-control`](https://github.com/bongoduck/aionui-mission-control) | Mission Control | Nativer Hub: Ollama GPU-Manager, Streaming-Workbench, Chats & Aufgaben, 1-Klick-CLI-Updater, Plugin- & Safe-Delete-Verwaltung, 13 Sprachen + RTL |
+
+---
+
+## Lizenz
+
+Lizenziert unter der [GNU General Public License v3.0 (GPL-3.0)](../LICENSE).
