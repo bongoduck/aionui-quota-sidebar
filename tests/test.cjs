@@ -10,7 +10,7 @@ async function main() {
   // 1. Validate manifest.json
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "plugin", "manifest.json"), "utf8"));
   assert.strictEqual(manifest.id, "aionui-quota-sidebar");
-  assert.strictEqual(manifest.version, "1.1.0");
+  assert.strictEqual(manifest.version, "1.1.1");
   assert(Array.isArray(manifest.settings) && manifest.settings.length >= 2);
   console.log("[1] Manifest schema check: PASS");
 

@@ -767,6 +767,7 @@ function initQuotaPreload(host) {
     }
     if (root.parentElement !== footer) footer.appendChild(root);
     updateCompactState();
+    if (snap) render();
   }
 
   document.addEventListener("pointerdown", e => {

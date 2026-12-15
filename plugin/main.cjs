@@ -1,7 +1,7 @@
 "use strict";
 // AionUI Quota Sidebar - Main Process Plugin
 
-function aionQuotaMain({ app, appPath, ipcMain, BrowserWindow, httpRequest, userDataDir, getSettings } = {}) {
+function aionQuotaMain({ app, appPath, ipcMain, BrowserWindow, httpRequest, userDataDir, getSettings, isTrustedSender: hostTrustedSender } = {}) {
   const fs = require("node:fs");
   const path = require("node:path");
   const os = require("node:os");
@@ -73,6 +73,7 @@ function aionQuotaMain({ app, appPath, ipcMain, BrowserWindow, httpRequest, user
   }
 
   function isTrustedSender(event) {
+    if (typeof hostTrustedSender === "function") return Boolean(hostTrustedSender(event));
     try {
       if (!event?.senderFrame || event.senderFrame !== event.sender?.mainFrame) return false;
       const u = new URL(event.senderFrame.url);
@@ -82,6 +83,7 @@ function aionQuotaMain({ app, appPath, ipcMain, BrowserWindow, httpRequest, user
           path.resolve(resolvedAppPath, "out/renderer/index.html").toLowerCase()
         );
       }
+      if (u.protocol === "aionui:") return true;
       return (u.protocol === "http:" || u.protocol === "https:") && (u.hostname === "127.0.0.1" || u.hostname === "localhost");
     } catch {
       return false;
@@ -89,15 +91,29 @@ function aionQuotaMain({ app, appPath, ipcMain, BrowserWindow, httpRequest, user
   }
 
   function findExecutable(names) {
-    const extraDirs = [];
+    const primaryDirs = [];
+    const fallbackDirs = [];
     if (portableRoot) {
-      extraDirs.push(
-        path.join(portableRoot, "Antigravity", "Bin"),
+      const agyBin = path.join(portableRoot, "Antigravity", "Bin");
+      if (fs.existsSync(agyBin)) primaryDirs.push(agyBin);
+      fallbackDirs.push(
         path.join(portableRoot, "Codex", "Adapter", "node_modules", "@openai", "codex-win32-x64", "vendor", "x86_64-pc-windows-msvc", "bin"),
         path.join(portableRoot, "Codex", "Adapter", "node_modules", ".bin")
       );
     }
-    const dirs = [...extraDirs, ...(process.env.PATH || "").split(path.delimiter).filter(Boolean)];
+    const pathDirs = (process.env.PATH || "").split(path.delimiter).filter(Boolean);
+    const stdDirs = process.platform === "win32"
+      ? [
+          process.env.APPDATA ? path.join(process.env.APPDATA, "npm") : "",
+          path.join(os.homedir(), "AppData", "Roaming", "npm"),
+        ].filter(Boolean)
+      : [
+          "/opt/homebrew/bin",
+          "/usr/local/bin",
+          path.join(os.homedir(), ".local", "bin"),
+          path.join(os.homedir(), ".npm-global", "bin"),
+        ];
+    const dirs = [...new Set([...primaryDirs, ...pathDirs, ...stdDirs, ...fallbackDirs])];
     const exts = process.platform === "win32" ? [".exe", ".cmd", ".bat", ""] : [""];
     for (const d of dirs) {
       for (const n of names) {
@@ -308,6 +324,7 @@ function aionQuotaMain({ app, appPath, ipcMain, BrowserWindow, httpRequest, user
     const token = readClaudeOAuthToken();
     if (!token) throw new Error("Claude Code OAuth credentials not found (~/.claude/.credentials.json)");
     const r = await fetch("https://api.anthropic.com/api/oauth/usage", {
+      signal: AbortSignal.timeout(12000),
       headers: { Authorization: `Bearer ${token}`, "anthropic-beta": "oauth-2025-04-20", Accept: "application/json" },
     });
     if (!r.ok) throw new Error(`Claude OAuth HTTP ${r.status} (re-login in Claude Code)`);
@@ -328,14 +345,14 @@ function aionQuotaMain({ app, appPath, ipcMain, BrowserWindow, httpRequest, user
     if (!prov || !key) throw new Error(`${id} API key not configured in AionUI Settings -> Model`);
 
     if (id === "openrouter") {
-      const r = await fetch("https://openrouter.ai/api/v1/credits", { headers: { Authorization: `Bearer ${key}` } });
+      const r = await fetch("https://openrouter.ai/api/v1/credits", { signal: AbortSignal.timeout(12000), headers: { Authorization: `Bearer ${key}` } });
       if (!r.ok) throw new Error(`OpenRouter HTTP ${r.status}`);
       const d = (await r.json())?.data || {};
       const rem = Number((Number(d.total_credits || 0) - Number(d.total_usage || 0)).toFixed(4));
       return { kind: "balance", currency: "USD", amount: rem, detail: `Total $${d.total_credits ?? 0} / Used $${d.total_usage ?? 0}` };
     }
     if (id === "deepseek") {
-      const r = await fetch("https://api.deepseek.com/user/balance", { headers: { Authorization: `Bearer ${key}` } });
+      const r = await fetch("https://api.deepseek.com/user/balance", { signal: AbortSignal.timeout(12000), headers: { Authorization: `Bearer ${key}` } });
       if (!r.ok) throw new Error(`DeepSeek HTTP ${r.status}`);
       const d = await r.json();
       const info = (d.balance_infos || [])[0] || {};
@@ -343,14 +360,14 @@ function aionQuotaMain({ app, appPath, ipcMain, BrowserWindow, httpRequest, user
     }
     if (id === "siliconflow") {
       const base = (prov.base_url || "https://api.siliconflow.cn/v1").replace(/\/+$/, "");
-      const r = await fetch(`${base}/user/info`, { headers: { Authorization: `Bearer ${key}` } });
+      const r = await fetch(`${base}/user/info`, { signal: AbortSignal.timeout(12000), headers: { Authorization: `Bearer ${key}` } });
       if (!r.ok) throw new Error(`SiliconFlow HTTP ${r.status}`);
       const d = (await r.json())?.data || {};
       return { kind: "balance", currency: "CNY", amount: Number(d.totalBalance || d.balance || 0), detail: `Charge ${d.chargeBalance ?? 0}` };
     }
     if (id === "moonshot") {
       const base = (prov.base_url || "https://api.moonshot.cn/v1").replace(/\/+$/, "");
-      const r = await fetch(`${base}/users/me/balance`, { headers: { Authorization: `Bearer ${key}` } });
+      const r = await fetch(`${base}/users/me/balance`, { signal: AbortSignal.timeout(12000), headers: { Authorization: `Bearer ${key}` } });
       if (!r.ok) throw new Error(`Moonshot HTTP ${r.status}`);
       const d = (await r.json())?.data || {};
       return { kind: "balance", currency: "CNY", amount: Number(d.available_balance || 0), detail: `Voucher ${d.voucher_balance ?? 0}` };
