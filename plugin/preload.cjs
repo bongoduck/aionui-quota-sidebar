@@ -3,6 +3,18 @@
 
 const { QUOTA_DICT, normalizeQuotaLang } = require("./i18n.cjs");
 
+function selectSummaryWindows(providerId, data) {
+  if (!data) return { allWins: [], summaryWins: [] };
+  const allWins = data.kind === "groups"
+    ? (data.groups || []).flatMap(g => (g.windows || []).map(w => ({ ...w, groupName: g.name })))
+    : (data.windows || []);
+  if (providerId === "antigravity" && data.kind === "groups") {
+    const geminiWins = allWins.filter(w => /gemini/i.test(w.groupName || ""));
+    if (geminiWins.length > 0) return { allWins, summaryWins: geminiWins };
+  }
+  return { allWins, summaryWins: allWins };
+}
+
 function initQuotaPreload(host) {
   if (typeof window === "undefined" || window.top !== window) return;
   if (window.__aionQuotaOssMounted) return;
@@ -110,16 +122,14 @@ function initQuotaPreload(host) {
       const txt = `${pShort} ${d.currency} ${Number(d.amount || 0).toFixed(2)}`;
       return { text: txt, level: d.amount <= 1 ? "med" : "ok", lines: [{ label: t("balance"), val: `${d.currency} ${Number(d.amount || 0).toFixed(4)}`, reset: null }] };
     }
-    const allWins = d.kind === "groups"
-      ? d.groups.flatMap(g => (g.windows || []).map(w => ({ ...w, groupName: g.name })))
-      : (d.windows || []);
+    const { allWins, summaryWins } = selectSummaryWindows(p.id, d);
     if (!allWins.length) return { text: pShort, level: "idle", lines: [] };
 
-    const minW = allWins.reduce((best, w) => {
+    const minW = summaryWins.reduce((best, w) => {
       if (w.remainingPct < best.remainingPct) return w;
       if (w.remainingPct === best.remainingPct && w.key === "5h" && best.key !== "5h") return w;
       return best;
-    }, allWins[0]);
+    }, summaryWins[0]);
 
     const pct = Number(minW.remainingPct || 0);
     const level = pct < 10 ? "low" : pct < 25 ? "med" : "ok";
@@ -817,3 +827,4 @@ function initQuotaPreload(host) {
 module.exports = function init(host) {
   initQuotaPreload(host);
 };
+module.exports.selectSummaryWindows = selectSummaryWindows;

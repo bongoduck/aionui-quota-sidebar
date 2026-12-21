@@ -5,6 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { QUOTA_LANGS, QUOTA_DICT, normalizeQuotaLang } = require("../plugin/i18n.cjs");
 const { aionQuotaMain } = require("../plugin/main.cjs");
+const { selectSummaryWindows } = require("../plugin/preload.cjs");
 
 async function main() {
   // 1. Validate manifest.json
@@ -78,6 +79,52 @@ async function main() {
       assert.strictEqual(out, "QUOTA_OK=status-ok", "spawnSafe must handle spaced .cmd paths");
       console.log("[5] Windows .cmd spaced-path quoting check: PASS");
     }
+
+    // 6. selectSummaryWindows: Antigravity summary tracks primary Gemini Models pool while keeping all pools for tooltip
+    const agyFull = {
+      kind: "groups",
+      groups: [
+        { name: "Gemini Models", windows: [{ key: "weekly", remainingPct: 100 }, { key: "5h", remainingPct: 100 }] },
+        { name: "Claude and GPT models", windows: [{ key: "weekly", remainingPct: 6.8 }, { key: "5h", remainingPct: 100 }] },
+      ],
+    };
+    const r1 = selectSummaryWindows("antigravity", agyFull);
+    assert.strictEqual(r1.allWins.length, 4);
+    assert.strictEqual(r1.summaryWins.length, 2);
+    assert(r1.summaryWins.every(w => /gemini/i.test(w.groupName)));
+    assert.strictEqual(Math.min(...r1.summaryWins.map(w => w.remainingPct)), 100);
+
+    const agyLow5h = {
+      kind: "groups",
+      groups: [
+        { name: "Gemini Models", windows: [{ key: "weekly", remainingPct: 98.998 }, { key: "5h", remainingPct: 98.993 }] },
+        { name: "Claude and GPT models", windows: [{ key: "weekly", remainingPct: 6.77 }, { key: "5h", remainingPct: 100 }] },
+      ],
+    };
+    const r2 = selectSummaryWindows("antigravity", agyLow5h);
+    const min2 = r2.summaryWins.reduce((b, w) => (w.remainingPct < b.remainingPct ? w : b), r2.summaryWins[0]);
+    assert.strictEqual(min2.key, "5h");
+    assert.strictEqual(min2.remainingPct, 98.993);
+
+    const agyNoGemini = {
+      kind: "groups",
+      groups: [
+        { name: "Claude and GPT models", windows: [{ key: "weekly", remainingPct: 6.8 }, { key: "5h", remainingPct: 100 }] },
+      ],
+    };
+    const r3 = selectSummaryWindows("antigravity", agyNoGemini);
+    assert.strictEqual(r3.summaryWins.length, 2);
+    assert.strictEqual(Math.min(...r3.summaryWins.map(w => w.remainingPct)), 6.8);
+
+    const codexData = { kind: "windows", windows: [{ key: "5h", remainingPct: 47 }, { key: "weekly", remainingPct: 47 }] };
+    const r4 = selectSummaryWindows("codex", codexData);
+    assert.strictEqual(r4.allWins.length, 2);
+    assert.strictEqual(r4.summaryWins.length, 2);
+    assert.deepStrictEqual(r4.summaryWins, r4.allWins);
+
+    assert.deepStrictEqual(selectSummaryWindows("antigravity", null), { allWins: [], summaryWins: [] });
+    assert.deepStrictEqual(selectSummaryWindows("codex", undefined), { allWins: [], summaryWins: [] });
+    console.log("[6] Antigravity primary Gemini summary selection check: PASS");
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
