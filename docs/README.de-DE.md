@@ -41,8 +41,8 @@ Basiert auf [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-
 ## Funktionen
 
 - **Automatische Höhe & sanftes Karussell** — Alle Modelle eines Anbieters vollständig sichtbar, mit horizontalem Wechsel und Drag-and-Drop-Sortierung.
-- **Heute-Reset-Highlight & einheitliche `4px`-Balken** — Klare Statusbalken, tabellarische Zahlen und kompakter Statuspunkt links unten.
-- **Live-Route-Verfolgung** — Spiegelt automatisch den Anbieter des aktiven `/conversation/:id`-Chats und aktualisiert nach jeder Aufgabe.
+- **Heute-Reset-Highlight & einheitliche `4px`-Balken** — Klare Statusbalken, tabellarische Zahlen und kompakter Statuspunkt links unten (verfolgt für Antigravity den primären `Gemini Models`-Pool; Hover-Karte und erweitertes Panel zeigen alle Modell-Pools).
+- **Live-Route-Verfolgung** — Spiegelt automatisch den Anbieter des aktiven `/conversation/:id`-Chats aktualisiert nach jeder Aufgabe und synchronisiert die Seitenleisten-Sprache in Echtzeit mit allen 13 AionUI-Sprachen.
 - **Robust & erweiterbar** — Sicherer `.cmd`/`.bat`-Start unter Windows Node 22+, exponentielles Backoff, eingeklappter Modus und `window.__aionQuotaRegisterTab`.
 
 ---

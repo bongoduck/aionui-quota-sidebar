@@ -41,8 +41,8 @@ Impulsado por [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugi
 ## Características
 
 - **Vista autoajustable y carrusel fluido** — Cada proveedor muestra todos sus modelos sin recortes con transición horizontal y reordenación arrastrando.
-- **Resaltado de reinicio hoy y barras `4px`** — Barras limpias, cifras tabulares e indicador compacto inferior izquierdo con tarjeta emergente.
-- **Seguimiento automático de conversación** — Refleja el proveedor del `/conversation/:id` activo y actualiza al finalizar cada turno.
+- **Resaltado de reinicio hoy y barras `4px`** — Barras limpias, cifras tabulares e indicador compacto inferior izquierdo con tarjeta emergente (el resumen de Antigravity sigue el pool principal `Gemini Models` y conserva todos los pools en la vista desplegada y hover).
+- **Seguimiento automático de conversación** — Refleja el proveedor del `/conversation/:id` activo actualiza al finalizar cada turno y sincroniza en tiempo real los 13 idiomas integrados de AionUI.
 - **Ejecución resiliente y extensible** — Lanza `.cmd`/`.bat` con seguridad en Windows Node 22+, backoff exponencial, modo compacto y `window.__aionQuotaRegisterTab`.
 
 ---

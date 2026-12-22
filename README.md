@@ -49,8 +49,8 @@ Powered by [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-l
 ## Features
 
 - **Auto-Sized Per-Provider View & Smooth Carousel** — Every enabled provider renders all of its models cleanly on one unclipped page with smooth horizontal tab transitions and drag-and-drop tab reordering.
-- **Today-Reset Highlight & Uniform `4px` Bars** — Natural-green progress bars with calm-teal Today-Reset pills, tabular numeric alignment, and a compact bottom-left status indicator + hover summary card.
-- **Live Route Auto-Follow & Event-Driven Refresh** — Automatically mirrors the provider of your active `/conversation/:id` in the sidebar pill and refreshes quota right after agent turns finish.
+- **Today-Reset Highlight & Uniform `4px` Bars** — Natural-green progress bars with calm-teal Today-Reset pills, tabular numeric alignment, and a compact bottom-left status indicator + hover summary card (tracks the primary `Gemini Models` pool for Antigravity while keeping all model pools in the hover card and expanded panel).
+- **Live Route Auto-Follow & Event-Driven Refresh** — Automatically mirrors the provider of your active `/conversation/:id` in the sidebar pill refreshes quota right after agent turns finish, and synchronizes sidebar language in real time with AionUI across all 13 built-in languages.
 - **Resilient & Extensible** — Safely invokes Windows `.cmd`/`.bat` shims on Node 22+, applies exponential backoff on upstream errors, supports collapsed sidebar mode, and exposes `window.__aionQuotaRegisterTab` for optional external tabs.
 
 ---
