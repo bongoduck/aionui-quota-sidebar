@@ -1,14 +1,18 @@
 {
   "id": "aionui-quota-sidebar",
   "name": "AionUI Quota Sidebar",
-  "version": "1.1.1",
-  "description": "Real-time multi-provider AI quota & balance sidebar with task-triggered refresh, live route auto-follow, and 13 languages.",
+  "version": "1.2.0",
+  "description": "Real-time multi-provider AI quota & balance sidebar with built-in official reset radar, highlight alerts, desktop notifications, task-triggered refresh, live route auto-follow, and 13 languages.",
   "author": "AionUI Community",
   "main": "main.cjs",
   "preload": "preload.cjs",
   "enabledByDefault": true,
   "settings": [
     { "key": "autoFollow", "type": "boolean", "default": true, "label": "Auto-follow active conversation provider" },
-    { "key": "taskTriggeredRefresh", "type": "boolean", "default": true, "label": "Auto-refresh quota right after tasks run" }
+    { "key": "taskTriggeredRefresh", "type": "boolean", "default": true, "label": "Auto-refresh quota right after tasks run" },
+    { "key": "enableResetRadar", "type": "boolean", "default": true, "label": "Enable official quota reset announcements & alerts" },
+    { "key": "enableResetNotifications", "type": "boolean", "default": true, "label": "Show desktop notification when a quota reset is announced or lands" },
+    { "key": "onlyEnabledProviderAlerts", "type": "boolean", "default": true, "label": "Highlight sidebar alerts only for enabled providers" },
+    { "key": "showOriginalText", "type": "boolean", "default": true, "label": "Show original announcement text below translations" }
   ]
 }

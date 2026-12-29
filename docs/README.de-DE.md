@@ -31,7 +31,7 @@
 
 <br>
 
-Basiert auf [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader) — null Abhängigkeiten, **13 Sprachen**, **ereignisgesteuerte Aktualisierung** und **0-ms-Popup**.
+Basiert auf [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader) — null Abhängigkeiten, **13 Sprachen**, **integriertes Reset-Radar**, **ereignisgesteuerte Aktualisierung** und **0-ms-Popup**.
 
 > [!TIP]
 > **Keine separate Loader-Installation nötig**: `APPLY.cmd` richtet `aionui-plugin-loader` beim ersten Lauf automatisch mit ein.
@@ -43,6 +43,7 @@ Basiert auf [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-
 - **Automatische Höhe & sanftes Karussell** — Alle Modelle eines Anbieters vollständig sichtbar, mit horizontalem Wechsel und Drag-and-Drop-Sortierung.
 - **Heute-Reset-Highlight & einheitliche `4px`-Balken** — Klare Statusbalken, tabellarische Zahlen und kompakter Statuspunkt links unten (verfolgt für Antigravity den primären `Gemini Models`-Pool; Hover-Karte und erweitertes Panel zeigen alle Modell-Pools).
 - **Live-Route-Verfolgung** — Spiegelt automatisch den Anbieter des aktiven `/conversation/:id`-Chats aktualisiert nach jeder Aufgabe und synchronisiert die Seitenleisten-Sprache in Echtzeit mit allen 13 AionUI-Sprachen.
+- **Integriertes offizielles Reset-Radar & Einmal-Hinweise (v1.2.0)** — Bündelt Meldungen von **Codex Resets · RESET / RADAR · LimitReset** in einem eigenen News-Tab mit einzeiligem Filter, **Mehr ▾**-Menü und konfigurierbarer Quellenauswahl. Neue Ankündigungen oder heutige Resets zeigen einen dezenten Indigo-/Petrol-Hinweis auf der Schaltfläche (verschwindet beim Öffnen, keine Wiederholung), eine kompakte Tooltip-Zeile sowie deduplizierte Benachrichtigungen in 13 Sprachen.
 - **Robust & erweiterbar** — Sicherer `.cmd`/`.bat`-Start unter Windows Node 22+, exponentielles Backoff, eingeklappter Modus und `window.__aionQuotaRegisterTab`.
 
 ---

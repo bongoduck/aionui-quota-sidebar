@@ -39,7 +39,7 @@
 
 <br>
 
-Powered by [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader) — zero external dependencies, **13 built-in languages**, **event-driven task refresh**, and **instant 0 ms popup open**.
+Powered by [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader) — zero external dependencies, **13 built-in languages**, **built-in official reset radar**, **event-driven task refresh**, and **instant 0 ms popup open**.
 
 > [!TIP]
 > **No Separate Loader Setup Needed**: Running `APPLY.cmd` (or `node src/deploy.mjs apply`) automatically bootstraps `aionui-plugin-loader` on first install. Future upgrades hot-deploy directly into `<userData>/aionui-plugins/` without repacking `app.asar`.
@@ -51,6 +51,7 @@ Powered by [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-l
 - **Auto-Sized Per-Provider View & Smooth Carousel** — Every enabled provider renders all of its models cleanly on one unclipped page with smooth horizontal tab transitions and drag-and-drop tab reordering.
 - **Today-Reset Highlight & Uniform `4px` Bars** — Natural-green progress bars with calm-teal Today-Reset pills, tabular numeric alignment, and a compact bottom-left status indicator + hover summary card (tracks the primary `Gemini Models` pool for Antigravity while keeping all model pools in the hover card and expanded panel).
 - **Live Route Auto-Follow & Event-Driven Refresh** — Automatically mirrors the provider of your active `/conversation/:id` in the sidebar pill refreshes quota right after agent turns finish, and synchronizes sidebar language in real time with AionUI across all 13 built-in languages.
+- **Built-In Official Reset Radar & One-Shot Alerts (v1.2.0)** — Aggregates official reset announcements across **Codex Resets · RESET / RADAR · LimitReset** inside a dedicated News tab with a single-line filter bar, a **More ▾** dropdown for untracked products, and customizable source switches in settings. New upcoming or today-landed resets surface as a subtle indigo/teal one-shot sidebar button signal (clears permanently on open), a compact tooltip footer row, and deduplicated 13-language desktop notifications (all configurable).
 - **Resilient & Extensible** — Safely invokes Windows `.cmd`/`.bat` shims on Node 22+, applies exponential backoff on upstream errors, supports collapsed sidebar mode, and exposes `window.__aionQuotaRegisterTab` for optional external tabs.
 
 ---

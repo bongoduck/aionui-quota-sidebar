@@ -31,7 +31,7 @@
 
 <br>
 
-Impulsado por [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader) — cero dependencias, **13 idiomas**, **actualización por eventos** y **apertura instantánea en 0 ms**.
+Impulsado por [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader) — cero dependencias, **13 idiomas**, **radar oficial de reinicios integrado**, **actualización por eventos** y **apertura instantánea en 0 ms**.
 
 > [!TIP]
 > **Sin instalación separada del cargador**: la primera ejecución de `APPLY.cmd` instala automáticamente `aionui-plugin-loader`.
@@ -43,6 +43,7 @@ Impulsado por [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugi
 - **Vista autoajustable y carrusel fluido** — Cada proveedor muestra todos sus modelos sin recortes con transición horizontal y reordenación arrastrando.
 - **Resaltado de reinicio hoy y barras `4px`** — Barras limpias, cifras tabulares e indicador compacto inferior izquierdo con tarjeta emergente (el resumen de Antigravity sigue el pool principal `Gemini Models` y conserva todos los pools en la vista desplegada y hover).
 - **Seguimiento automático de conversación** — Refleja el proveedor del `/conversation/:id` activo actualiza al finalizar cada turno y sincroniza en tiempo real los 13 idiomas integrados de AionUI.
+- **Radar oficial de reinicios integrado y avisos de un solo uso (v1.2.0)** — Reúne anuncios de **Codex Resets · RESET / RADAR · LimitReset** en una pestaña de avisos con barra de filtros de una línea, menú **Más ▾** y selección de productos en ajustes. Los nuevos anuncios o reinicios de hoy muestran una señal discreta índigo/turquesa en el botón (se oculta al abrir y no se repite), un resumen al pie del tooltip y notificaciones de escritorio deduplicadas en 13 idiomas.
 - **Ejecución resiliente y extensible** — Lanza `.cmd`/`.bat` con seguridad en Windows Node 22+, backoff exponencial, modo compacto y `window.__aionQuotaRegisterTab`.
 
 ---

@@ -31,7 +31,7 @@
 
 <br>
 
-基於 [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader) 熱載入架構 — 零外部依賴、**13 種內建語系**、**事件驅動自動刷新**與 **0 ms 秒開浮窗**。
+基於 [`aionui-plugin-loader`](https://github.com/bongoduck/aionui-plugin-loader) 熱載入架構 — 零外部依賴、**13 種內建語系**、**內建官方重置雷達**、**事件驅動自動刷新**與 **0 ms 秒開浮窗**。
 
 > [!TIP]
 > **無需先手動安裝底座**：首次執行 `APPLY.cmd`（或 `node src/deploy.mjs apply`）會自動接上 `aionui-plugin-loader`；往後升級直接熱部署至 `<userData>/aionui-plugins/`，不再重包 `app.asar`。
@@ -43,6 +43,7 @@
 - **單頁自適應高度與平滑滑頁** — 每個已啟用供應商完整展開所有模型與額度列，搭配平滑橫向切換與自由拖曳調整頁籤順序。
 - **今日刷新高亮與 4px 統一進度條** — 自然綠進度條搭配沉穩青綠「今日重置」膠囊、等寬數字對齊，以及精簡左下角狀態點＋懸停預覽卡（Antigravity 摘要預設追蹤 `Gemini Models` 主池，懸停卡與展開面板保留全部模型池）。
 - **自動跟隨活躍對話與事件觸發刷新** — 自動對應目前開啟的 `/conversation/:id` 供應商，於代理回合完成後立即更新額度，並與 AionUI 13 種內建語系即時同步側邊欄語言。
+- **內建官方重置雷達與一次性提醒（v1.2.0）** — 聚合 **Codex Resets · RESET / RADAR · LimitReset** 三源官方重置公告，提供單行篩選列、「更多 ▾」下拉選單與齒輪「訊息追蹤範圍」開關。偵測到新預告或今日重置時，於左下角按鈕顯示克制的冷靛藍／青綠一次性訊號（點開即消，已讀不重報）、Tooltip 底部精簡摘要與 13 語系去重桌面通知（皆可於設定開關）。
 - **穩定執行與可擴充插槽** — 安全呼叫 Windows Node 22+ `.cmd`/`.bat` 代理程式、錯誤指數退避、支援側邊欄收合模式，並提供 `window.__aionQuotaRegisterTab` 擴充插槽。
 
 ---

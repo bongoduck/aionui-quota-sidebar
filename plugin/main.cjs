@@ -1,15 +1,26 @@
 "use strict";
 // AionUI Quota Sidebar - Main Process Plugin
 
-function aionQuotaMain({ app, appPath, ipcMain, BrowserWindow, httpRequest, userDataDir, getSettings, isTrustedSender: hostTrustedSender } = {}) {
+function aionQuotaMain({ app, appPath, ipcMain, BrowserWindow, shell, httpRequest, userDataDir, getSettings, isTrustedSender: hostTrustedSender } = {}) {
   const fs = require("node:fs");
   const path = require("node:path");
   const os = require("node:os");
   const { spawn } = require("node:child_process");
   const { fileURLToPath } = require("node:url");
+  const {
+    isAllowedExternalUrl,
+    providerToRadarFamily,
+    computeActiveAlerts,
+    fetchResetRadar,
+  } = require("./reset-radar.cjs");
+  const { QUOTA_DICT, normalizeQuotaLang } = require("./i18n.cjs");
 
   const CHANNEL = "aion-quota-oss:v1";
   const UPDATE_EVENT = "aion-quota-oss:update";
+  const OPEN_NEWS_EVENT = "aion-quota-oss:open-news";
+  const NEWS_TTL_MS = 15 * 60 * 1000;
+  const NEWS_POLL_INTERVAL_MS = 5 * 60 * 1000;
+  const COLD_START_NOTIF_WINDOW_MS = 12 * 3600 * 1000;
 
   const resolvedUserData =
     userDataDir ||
@@ -20,6 +31,7 @@ function aionQuotaMain({ app, appPath, ipcMain, BrowserWindow, httpRequest, user
   const storeDir = path.join(resolvedUserData, "aionui-quota-sidebar");
   const cfgPath = path.join(storeDir, "config.json");
   const cachePath = path.join(storeDir, "cache.json");
+  const newsCachePath = path.join(storeDir, "reset-news-cache.json");
   const dbPath = path.join(resolvedUserData, "aionui", "aionui-backend.db");
 
   const ALL_PROVIDERS = [
@@ -126,16 +138,35 @@ function aionQuotaMain({ app, appPath, ipcMain, BrowserWindow, httpRequest, user
     return null;
   }
 
+  const VALID_NEWS_FAMILIES = ["codex", "antigravity", "claude", "other"];
+
   function readCfg() {
-    let base = { enabledProviders: null, autoFollow: true, taskTriggeredRefresh: true };
+    let base = {
+      enabledProviders: null,
+      newsTrackedFamilies: null,
+      autoFollow: true,
+      taskTriggeredRefresh: true,
+      enableResetRadar: true,
+      enableResetNotifications: true,
+      onlyEnabledProviderAlerts: true,
+      showOriginalText: true,
+    };
     try {
       if (fs.existsSync(cfgPath)) base = { ...base, ...JSON.parse(fs.readFileSync(cfgPath, "utf8")) };
     } catch {}
     if (typeof getSettings === "function") {
       try {
         const hs = getSettings();
-        if (typeof hs?.autoFollow === "boolean") base.autoFollow = hs.autoFollow;
-        if (typeof hs?.taskTriggeredRefresh === "boolean") base.taskTriggeredRefresh = hs.taskTriggeredRefresh;
+        for (const k of [
+          "autoFollow",
+          "taskTriggeredRefresh",
+          "enableResetRadar",
+          "enableResetNotifications",
+          "onlyEnabledProviderAlerts",
+          "showOriginalText",
+        ]) {
+          if (typeof hs?.[k] === "boolean") base[k] = hs[k];
+        }
       } catch {}
     }
     return base;
@@ -168,6 +199,260 @@ function aionQuotaMain({ app, appPath, ipcMain, BrowserWindow, httpRequest, user
       fs.writeFileSync(tmp, JSON.stringify(cache, null, 2), "utf8");
       fs.renameSync(tmp, cachePath);
     } catch {}
+  }
+
+  let newsCache = {
+    items: [],
+    recency: [],
+    alerts: [],
+    sourceStatus: {},
+    updatedAt: null,
+    lastSeenAt: 0,
+    seenAlertKeys: [],
+    dismissedBtnAlertKeys: [],
+    notifiedAlertKeys: [],
+  };
+  let hadPriorNewsCache = false;
+  let newsError = null;
+  let newsInFlight = null;
+  let newsLastAttempt = 0;
+  let newsFailureCount = 0;
+  const activeNotifications = new Set();
+
+  try {
+    if (fs.existsSync(newsCachePath)) {
+      const saved = JSON.parse(fs.readFileSync(newsCachePath, "utf8"));
+      if (saved && typeof saved === "object") {
+        hadPriorNewsCache = Boolean(saved.updatedAt || (Array.isArray(saved.items) && saved.items.length > 0));
+        newsCache = {
+          items: Array.isArray(saved.items) ? saved.items : [],
+          recency: Array.isArray(saved.recency) ? saved.recency : [],
+          alerts: Array.isArray(saved.alerts) ? saved.alerts : [],
+          sourceStatus: saved.sourceStatus && typeof saved.sourceStatus === "object" ? saved.sourceStatus : {},
+          updatedAt: saved.updatedAt || null,
+          lastSeenAt: Number(saved.lastSeenAt || 0) || 0,
+          seenAlertKeys: Array.isArray(saved.seenAlertKeys) ? saved.seenAlertKeys.slice(-120) : [],
+          dismissedBtnAlertKeys: Array.isArray(saved.dismissedBtnAlertKeys) ? saved.dismissedBtnAlertKeys.slice(-120) : [],
+          notifiedAlertKeys: Array.isArray(saved.notifiedAlertKeys) ? saved.notifiedAlertKeys.slice(-100) : [],
+        };
+      }
+    }
+  } catch {}
+
+  function persistNewsCache() {
+    try {
+      fs.mkdirSync(storeDir, { recursive: true });
+      const tmp = newsCachePath + ".tmp";
+      fs.writeFileSync(tmp, JSON.stringify(newsCache, null, 2), "utf8");
+      fs.renameSync(tmp, newsCachePath);
+    } catch {}
+  }
+
+  function getNewsBackoffMs() {
+    if (newsFailureCount <= 0) return 0;
+    return Math.min(30 * 60 * 1000, 60 * 1000 * Math.pow(2, newsFailureCount - 1));
+  }
+
+  function pickMainWindow() {
+    if (!BrowserWindow || typeof BrowserWindow.getAllWindows !== "function") return null;
+    const wins = BrowserWindow.getAllWindows().filter(w => {
+      try {
+        return w && !w.isDestroyed() && w.webContents && !w.webContents.isDestroyed();
+      } catch {
+        return false;
+      }
+    });
+    if (!wins.length) return null;
+    const nonDev = wins.filter(w => {
+      try {
+        const url = String(w.webContents.getURL() || "");
+        return !url.startsWith("devtools://");
+      } catch {
+        return true;
+      }
+    });
+    return nonDev[0] || wins[0];
+  }
+
+  function focusMainWindowAndOpenNews() {
+    const win = pickMainWindow();
+    if (!win) return;
+    try {
+      if (win.isMinimized()) win.restore();
+      if (!win.isVisible()) win.show();
+      if (process.platform === "win32") {
+        win.setAlwaysOnTop(true, "screen-saver");
+        win.moveTop();
+        if (app && typeof app.focus === "function") app.focus({ steal: true });
+        win.focus();
+        setTimeout(() => {
+          try {
+            if (!win.isDestroyed()) {
+              win.setAlwaysOnTop(false);
+              win.focus();
+            }
+          } catch {}
+        }, 200);
+      } else {
+        win.focus();
+      }
+    } catch {}
+    try {
+      win.webContents.send(OPEN_NEWS_EVENT, { at: Date.now() });
+    } catch {}
+  }
+
+  let currentLang = normalizeQuotaLang(readCfg().lang || (app && typeof app.getLocale === "function" ? app.getLocale() : "") || "en-US");
+  const tr = k => (QUOTA_DICT[currentLang] || QUOTA_DICT["en-US"])[k] || QUOTA_DICT["en-US"][k] || k;
+
+  function filterNewNotificationAlerts(alerts, state, enabledFamilies, filterByEnabled, nowMs = Date.now(), isColdStart = false) {
+    if (!Array.isArray(alerts) || !alerts.length) return { toNotify: [], keysToRecord: [] };
+    const alreadyHandled = new Set([
+      ...(Array.isArray(state?.notifiedAlertKeys) ? state.notifiedAlertKeys : []),
+      ...(Array.isArray(state?.seenAlertKeys) ? state.seenAlertKeys : []),
+      ...(Array.isArray(state?.dismissedBtnAlertKeys) ? state.dismissedBtnAlertKeys : []),
+    ]);
+    const lastSeenAt = Number(state?.lastSeenAt || 0) || 0;
+    const toNotify = [];
+    const keysToRecord = [];
+
+    for (const a of alerts) {
+      if (!a || (a.level !== "upcoming" && a.level !== "landed_today")) continue;
+      if (filterByEnabled && enabledFamilies && !enabledFamilies.has(a.provider)) continue;
+      if (alreadyHandled.has(a.alertKey)) continue;
+
+      const pubMs = Date.parse(a.publishedAt || "");
+      // Never re-notify events published at or before the user's last viewed timestamp
+      if (lastSeenAt > 0 && Number.isFinite(pubMs) && pubMs <= lastSeenAt) {
+        keysToRecord.push(a.alertKey);
+        continue;
+      }
+      const ageOk = !isColdStart || (Number.isFinite(pubMs) && nowMs - pubMs <= COLD_START_NOTIF_WINDOW_MS);
+      if (ageOk) toNotify.push(a);
+      keysToRecord.push(a.alertKey);
+    }
+    return { toNotify, keysToRecord };
+  }
+
+  function maybeNotifyResetAlerts(alerts, isColdStart) {
+    const cfg = readCfg();
+    if (cfg.enableResetRadar === false || cfg.enableResetNotifications === false) return;
+    if (!Array.isArray(alerts) || !alerts.length) return;
+
+    let NotificationCtor = null;
+    try {
+      const electron = require("electron");
+      if (electron?.Notification && electron.Notification.isSupported?.()) {
+        NotificationCtor = electron.Notification;
+      }
+    } catch {}
+
+    const enabledFamilies = new Set(getEnabledList(lastDetected).map(providerToRadarFamily));
+    const filterByEnabled = cfg.onlyEnabledProviderAlerts !== false;
+    const { toNotify, keysToRecord } = filterNewNotificationAlerts(
+      alerts,
+      newsCache,
+      enabledFamilies,
+      filterByEnabled,
+      Date.now(),
+      isColdStart
+    );
+    if (!keysToRecord.length) return;
+
+    const nextNotified = new Set(newsCache.notifiedAlertKeys || []);
+    for (const k of keysToRecord) nextNotified.add(k);
+    newsCache.notifiedAlertKeys = Array.from(nextNotified).slice(-120);
+    persistNewsCache();
+
+    if (!toNotify.length || !NotificationCtor) return;
+
+    const top = toNotify[0];
+    const extraCount = toNotify.length - 1;
+    const levelLabel = top.level === "upcoming" ? tr("alertUpcomingBadge") : tr("alertLandedBadge");
+    const extraSuffix = extraCount > 0 ? " " + tr("notifExtraCount").replace("{n}", String(extraCount)) : "";
+    const title = `${top.productLabel} ${levelLabel}${extraSuffix}`;
+    const bodyParts = [];
+    if (top.level === "upcoming" && (top.estimate?.label || top.schedule?.label)) {
+      bodyParts.push(top.estimate?.label || top.schedule?.label);
+    }
+    const snippet = String(top.translation || top.text || "").slice(0, 120);
+    if (snippet) bodyParts.push(snippet);
+    const fallbackBody = top.level === "upcoming" ? tr("notifUpcomingBody") : tr("notifLandedBody");
+    const body = bodyParts.join(" — ") || fallbackBody;
+
+    try {
+      const n = new NotificationCtor({ title, body, silent: false });
+      activeNotifications.add(n);
+      const cleanup = () => activeNotifications.delete(n);
+      const ttl = setTimeout(cleanup, 10 * 60 * 1000);
+      if (ttl.unref) ttl.unref();
+      n.once("click", () => {
+        focusMainWindowAndOpenNews();
+        setTimeout(() => { clearTimeout(ttl); cleanup(); }, 1500);
+      });
+      n.once("close", () => { clearTimeout(ttl); cleanup(); });
+      n.once("failed", () => { clearTimeout(ttl); cleanup(); });
+      n.show();
+    } catch {}
+  }
+
+  async function refreshNews(force = false) {
+    const cfg = readCfg();
+    if (cfg.enableResetRadar === false) return snapshot();
+    if (newsInFlight) return newsInFlight;
+
+    const age = newsCache.updatedAt ? Date.now() - Date.parse(newsCache.updatedAt) : Infinity;
+    const cooldown = force ? 0 : Math.max(NEWS_TTL_MS, getNewsBackoffMs());
+    if (!force && newsCache.items.length > 0 && age < cooldown) {
+      return snapshot();
+    }
+    if (!force && newsLastAttempt > 0 && Date.now() - newsLastAttempt < Math.max(60 * 1000, getNewsBackoffMs())) {
+      return snapshot();
+    }
+
+    newsLastAttempt = Date.now();
+    let primaryFetch = typeof globalThis.fetch === "function" ? globalThis.fetch.bind(globalThis) : null;
+    let fallbackFetch = null;
+    try {
+      const electron = require("electron");
+      if (electron?.net && typeof electron.net.fetch === "function") {
+        const nf = (u, o) => electron.net.fetch(u, o);
+        if (!primaryFetch) primaryFetch = nf;
+        else fallbackFetch = nf;
+      }
+    } catch {}
+
+    newsInFlight = (async () => {
+      pushUpdate();
+      try {
+        const res = await fetchResetRadar({ fetchFn: primaryFetch, fallbackFetchFn: fallbackFetch, timeoutMs: 12000 });
+        newsCache.sourceStatus = res.sourceStatus || {};
+        if (res.ok) {
+          const isColdStart = !hadPriorNewsCache;
+          newsFailureCount = 0;
+          newsError = null;
+          newsCache.items = res.items;
+          newsCache.recency = res.recency;
+          newsCache.alerts = res.alerts;
+          newsCache.updatedAt = res.updatedAt;
+          hadPriorNewsCache = true;
+          persistNewsCache();
+          maybeNotifyResetAlerts(res.alerts, isColdStart);
+        } else {
+          newsFailureCount += 1;
+          newsError = "NO_DATA";
+        }
+      } catch (e) {
+        newsFailureCount += 1;
+        newsError = e?.message || String(e);
+      } finally {
+        newsInFlight = null;
+        pushUpdate();
+      }
+      return snapshot();
+    })();
+
+    return newsInFlight;
   }
 
   async function fetchAionApiProviders() {
@@ -419,12 +704,37 @@ function aionQuotaMain({ app, appPath, ipcMain, BrowserWindow, httpRequest, user
         error: c.error || null,
       };
     }
+    const defaultTracked = Array.from(
+      new Set(enabled.map(providerToRadarFamily).filter(f => ["codex", "antigravity", "claude"].includes(f)))
+    );
+    const trackedFamiliesCustom = Array.isArray(cfg.newsTrackedFamilies);
+    const trackedFamilies = trackedFamiliesCustom
+      ? Array.from(new Set(cfg.newsTrackedFamilies.filter(f => VALID_NEWS_FAMILIES.includes(f))))
+      : defaultTracked;
+
     return {
       providers,
       allOrder,
       enabledOrder: enabled,
       autoFollow: cfg.autoFollow !== false,
       refreshing: pending.size > 0,
+      news: {
+        enabled: cfg.enableResetRadar !== false,
+        onlyEnabledProviderAlerts: cfg.onlyEnabledProviderAlerts !== false,
+        showOriginalText: cfg.showOriginalText !== false,
+        trackedFamilies,
+        trackedFamiliesCustom,
+        refreshing: Boolean(newsInFlight),
+        updatedAt: newsCache.updatedAt,
+        error: newsError,
+        items: newsCache.items,
+        recency: newsCache.recency,
+        alerts: computeActiveAlerts(newsCache.items),
+        sourceStatus: newsCache.sourceStatus,
+        lastSeenAt: newsCache.lastSeenAt || 0,
+        seenAlertKeys: newsCache.seenAlertKeys || [],
+        dismissedBtnAlertKeys: newsCache.dismissedBtnAlertKeys || [],
+      },
     };
   }
 
@@ -616,19 +926,114 @@ function aionQuotaMain({ app, appPath, ipcMain, BrowserWindow, httpRequest, user
     }
     const poll = setInterval(checkTaskActivity, 3000);
     if (poll.unref) poll.unref();
+
+    const newsBoot = setTimeout(() => {
+      if (readCfg().enableResetRadar !== false) void refreshNews(false).catch(() => {});
+    }, 4000);
+    if (newsBoot.unref) newsBoot.unref();
+
+    const newsPoll = setInterval(() => {
+      if (readCfg().enableResetRadar !== false) void refreshNews(false).catch(() => {});
+    }, NEWS_POLL_INTERVAL_MS);
+    if (newsPoll.unref) newsPoll.unref();
   }
 
   if (ipcMain) {
     try { ipcMain.removeHandler(CHANNEL); } catch {}
     ipcMain.handle(CHANNEL, async (event, action, arg) => {
       if (!isTrustedSender(event)) throw new Error("UNTRUSTED_ORIGIN");
-      if (action === "read") return snapshot();
+      if (action === "read") {
+        if (typeof arg === "string" && arg.trim()) {
+          const nextLang = normalizeQuotaLang(arg);
+          if (nextLang !== currentLang) currentLang = nextLang;
+        }
+        return snapshot();
+      }
+      if (action === "set-lang") {
+        const nextLang = normalizeQuotaLang(String(arg || ""));
+        if (nextLang !== currentLang) {
+          currentLang = nextLang;
+          try { writeCfg({ lang: nextLang }); } catch {}
+        }
+        return { ok: true, lang: currentLang };
+      }
       if (action === "refresh") {
         const { detected } = await detectConnectedProviders();
         lastDetected = detected;
         const targets = arg && arg !== "all" ? [String(arg)] : getEnabledList(detected);
         await Promise.allSettled(targets.map(id => refreshProvider(id, 0, true)));
         return snapshot();
+      }
+      if (action === "refresh-family") {
+        const fam = providerToRadarFamily(arg);
+        const { detected } = await detectConnectedProviders();
+        lastDetected = detected;
+        const enabled = getEnabledList(detected);
+        const targets = enabled.filter(id => providerToRadarFamily(id) === fam);
+        if (targets.length > 0) {
+          await Promise.allSettled(targets.map(id => refreshProvider(id, 0, true)));
+        }
+        return snapshot();
+      }
+      if (action === "refresh-news") {
+        return refreshNews(true);
+      }
+      if (action === "dismiss-btn-alert") {
+        const currentAlerts = computeActiveAlerts(newsCache.items);
+        const dismissed = new Set(newsCache.dismissedBtnAlertKeys || []);
+        const notified = new Set(newsCache.notifiedAlertKeys || []);
+        for (const a of currentAlerts) {
+          if (a?.alertKey) {
+            dismissed.add(a.alertKey);
+            notified.add(a.alertKey);
+          }
+        }
+        newsCache.dismissedBtnAlertKeys = Array.from(dismissed).slice(-120);
+        newsCache.notifiedAlertKeys = Array.from(notified).slice(-120);
+        persistNewsCache();
+        pushUpdate();
+        return snapshot();
+      }
+      if (action === "mark-news-seen") {
+        const currentAlerts = computeActiveAlerts(newsCache.items);
+        const seen = new Set(newsCache.seenAlertKeys || []);
+        const dismissed = new Set(newsCache.dismissedBtnAlertKeys || []);
+        const notified = new Set(newsCache.notifiedAlertKeys || []);
+        for (const a of currentAlerts) {
+          if (a?.alertKey) {
+            seen.add(a.alertKey);
+            dismissed.add(a.alertKey);
+            notified.add(a.alertKey);
+          }
+        }
+        newsCache.seenAlertKeys = Array.from(seen).slice(-120);
+        newsCache.dismissedBtnAlertKeys = Array.from(dismissed).slice(-120);
+        newsCache.notifiedAlertKeys = Array.from(notified).slice(-120);
+        newsCache.lastSeenAt = Date.now();
+        persistNewsCache();
+        pushUpdate();
+        return snapshot();
+      }
+      if (action === "set-news-tracked") {
+        const list = Array.isArray(arg)
+          ? Array.from(new Set(arg.map(x => String(x || "").trim()).filter(f => VALID_NEWS_FAMILIES.includes(f))))
+          : null;
+        writeCfg({ newsTrackedFamilies: list });
+        pushUpdate();
+        return snapshot();
+      }
+      if (action === "open-external") {
+        const rawUrl = String(arg || "").trim();
+        if (!isAllowedExternalUrl(rawUrl)) return { ok: false, error: "DISALLOWED_URL" };
+        try {
+          if (shell && typeof shell.openExternal === "function") {
+            await shell.openExternal(rawUrl);
+            return { ok: true };
+          }
+        } catch (e) {
+          return { ok: false, error: e?.message || String(e) };
+        }
+        return { ok: false, error: "SHELL_UNAVAILABLE" };
       }
       if (action === "set-enabled") {
         const list = Array.isArray(arg) ? arg.filter(id => ALL_PROVIDERS.some(p => p.id === id)) : [];
@@ -667,7 +1072,7 @@ function aionQuotaMain({ app, appPath, ipcMain, BrowserWindow, httpRequest, user
     startWatchers();
   }
 
-  return { ALL_PROVIDERS, detectConnectedProviders, detectConversationProvider, snapshot, readCfg, writeCfg, getBackoffMs, spawnSafe };
+  return { ALL_PROVIDERS, detectConnectedProviders, detectConversationProvider, snapshot, readCfg, writeCfg, getBackoffMs, spawnSafe, refreshNews, filterNewNotificationAlerts };
 }
 
 module.exports = function init(ctx) {
